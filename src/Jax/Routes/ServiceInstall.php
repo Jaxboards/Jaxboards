@@ -250,7 +250,7 @@ final readonly class ServiceInstall
             $member->pass = password_hash((string) $adminPassword, PASSWORD_DEFAULT);
             $member->insert();
 
-            $this->fileSystem->copyDirectory('src/Service/blueprint', 'boards/' . $board);
+            $this->fileSystem->copyDirectory('src/Service/blueprint', 'public/boards/' . $board);
         }
 
         if ($serviceMode) {
