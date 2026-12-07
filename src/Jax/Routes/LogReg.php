@@ -368,27 +368,13 @@ final class LogReg implements Route
                         'type' => 'forgotpassword',
                     ]);
 
-                    $link =
-                        $this->router->getRootURL()
-                        . $this->router->url('forgotPassword', [
-                            'uid' => $member->id,
-                            'tokenId' => rawurlencode($token->token),
-                        ]);
-                    $mailResult = $this->mailer->mail($member->email, 'Recover Your Password!', <<<HTML
-                        You have received this email because a password
-                        request was received at {BOARDLINK}
-                        <br>
-                        <br>
-                        If you did not request a password change, simply
-                        ignore this email and no actions will be taken.
-                        If you would like to change your password, please
-                        visit the following page and follow the on-screen
-                        instructions:
-                        <a href='{$link}'>{$link}</a>
-                        <br>
-                        <br>
-                        Thanks!
-                        HTML);
+                    $mailResult = $this->mailer->mailTemplate($member->email, 'email/recover-password', [
+                        'forgotPasswordLink' => $this->router->getRootURL()
+                            . $this->router->url('forgotPassword', [
+                                'uid' => $member->id,
+                                'tokenId' => rawurlencode($token->token),
+                            ])
+                    ]);
 
                     if (!$mailResult) {
                         $page .= $this->template->render('error', [

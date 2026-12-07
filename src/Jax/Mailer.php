@@ -14,6 +14,7 @@ final readonly class Mailer
     public function __construct(
         private Config $config,
         private Router $router,
+        private Template $template,
     ) {}
 
     public function mail(string $email, string $topic, string $message): bool
@@ -36,5 +37,26 @@ final readonly class Mailer
                 '',
             ]),
         );
+    }
+
+    /**
+     * Send an email rendered from a twig template
+     *
+     * @param array<mixed> $parameters
+     */
+    public function mailTemplate(string $email, string $template, array $parameters)
+    {
+        $rendered = $this->template->render($template, [
+            ...$parameters,
+            'boardName' => $this->config->getSetting('boardname') ?: 'Jaxboards',
+            'boardURL' => $this->router->getRootURL()
+        ]);
+        $seperator = '--------';
+        $split = explode($seperator, $rendered);
+
+        $title = trim(array_shift($split));
+        $body = implode($seperator, $split);
+
+        return $this->mail($email, $title, $body);
     }
 }

@@ -118,12 +118,14 @@ final readonly class Inbox
         // Send em an email!
         if (($member->emailSettings & 2) !== 0) {
             $fromName = $this->user->get()->displayName;
-            $this->mailer->mail($member->email, "PM From {$fromName}", <<<HTML
-                You are receiving this email because you've
-                received a message from {$fromName} on {BOARDLINK}<br>
-                Please go to <a href='{$inboxURL}'>{$inboxURL}</a>
-                to view your message.
-                HTML);
+            $this->mailer->mailTemplate(
+                $member->email,
+                'email/message-notification',
+                [
+                    'fromName' => $fromName,
+                    'inboxURL' => $inboxURL,
+                ]
+            );
         }
 
         return null;
