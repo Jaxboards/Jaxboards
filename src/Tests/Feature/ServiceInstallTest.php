@@ -139,7 +139,7 @@ final class ServiceInstallTest extends TestCase
         $this->fileSystemMock
             ->expects($this->once())
             ->method('copyDirectory')
-            ->with('src/Service/blueprint', 'boards/jaxboards');
+            ->with('src/Service/blueprint', 'public/boards/jaxboards');
 
         $page = $this->goServiceInstall(new Request(post: [
             // 'service' =>
@@ -193,8 +193,8 @@ final class ServiceInstallTest extends TestCase
             ->with('src/Service/blueprint', static::callback(static fn($path): bool => in_array(
                 $path,
                 [
-                    'boards/test',
-                    'boards/support',
+                    'public/boards/test',
+                    'public/boards/support',
                 ],
                 true,
             )));
