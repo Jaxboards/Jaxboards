@@ -7,6 +7,7 @@ namespace Tests;
 use DI\Container;
 use Jax\Config;
 use Jax\FileSystem;
+use Jax\Mailer;
 use Jax\ServiceConfig;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\MockObject\MockBuilder;
@@ -34,6 +35,7 @@ abstract class TestCase extends PHPUnitTestCase
 
         // Prevent test suite from mutating files
         $this->stubFileSystem();
+        $this->stubMailer();
 
         $this->setServiceConfig();
         $this->setBoardConfig();
@@ -57,6 +59,24 @@ abstract class TestCase extends PHPUnitTestCase
         $fileSystem = $fileSystem instanceof MockBuilder ? $fileSystem->getMock() : $fileSystem->getStub();
 
         $this->container->set(FileSystem::class, $fileSystem);
+    }
+
+    protected function stubMailer($type = 'stub'): void
+    {
+        $mailer = $type === 'mock'
+            ? $this->getMockBuilder(Mailer::class)
+            : $this->getStubBuilder(Mailer::class);
+
+        $mailer
+            ->disableOriginalConstructor()
+            ->onlyMethods([
+                'mail',
+                'mailTemplate'
+            ]);
+
+        $mailer = $mailer instanceof MockBuilder ? $mailer->getMock() : $mailer->getStub();
+
+        $this->container->set(Mailer::class, $mailer);
     }
 
     protected function setServiceConfig($config = []): void
