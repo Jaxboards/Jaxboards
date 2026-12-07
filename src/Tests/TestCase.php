@@ -63,15 +63,13 @@ abstract class TestCase extends PHPUnitTestCase
 
     protected function stubMailer($type = 'stub'): void
     {
-        $mailer = $type === 'mock'
-            ? $this->getMockBuilder(Mailer::class)
-            : $this->getStubBuilder(Mailer::class);
+        $mailer = $type === 'mock' ? $this->getMockBuilder(Mailer::class) : $this->getStubBuilder(Mailer::class);
 
         $mailer
             ->disableOriginalConstructor()
             ->onlyMethods([
                 'mail',
-                'mailTemplate'
+                'mailTemplate',
             ]);
 
         $mailer = $mailer instanceof MockBuilder ? $mailer->getMock() : $mailer->getStub();
