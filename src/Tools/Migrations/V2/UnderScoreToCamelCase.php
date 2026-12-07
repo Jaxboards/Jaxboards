@@ -103,7 +103,7 @@ final class UnderScoreToCamelCase extends Migration
                 CHANGE `contact_twitter` `contactTwitter` VARCHAR(255)
                     CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
                 CHANGE `email_settings` `emailSettings`
-                    TINYINT(3) UNSIGNED NOT NULL DEFAULT '0',
+                    TINYINT(3) UNSIGNED NOT NULL DEFAULT '3',
                 CHANGE `contact_discord` `contactDiscord` VARCHAR(50)
                     CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
                 CHANGE `contact_youtube` `contactYoutube` VARCHAR(50)

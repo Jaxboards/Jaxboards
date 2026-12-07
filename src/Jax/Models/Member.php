@@ -95,8 +95,8 @@ final class Member extends Model
     /**
      * Board customization
      */
-    #[Column(name: 'emailSettings', type: 'tinyint', default: 0, nullable: false, unsigned: true)]
-    public int $emailSettings = 0;
+    #[Column(name: 'emailSettings', type: 'tinyint', default: 3, nullable: false, unsigned: true)]
+    public int $emailSettings = 3;
 
     #[Column(name: 'itemsPerPage', type: 'int', unsigned: true)]
     public ?int $itemsPerPage = 20;

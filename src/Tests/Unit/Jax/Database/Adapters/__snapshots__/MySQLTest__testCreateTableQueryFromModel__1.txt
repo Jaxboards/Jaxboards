@@ -22,7 +22,7 @@ CREATE TABLE `jaxboards_members` (
     `ucpnotepad` varchar(2000) NOT NULL DEFAULT '',
     `usertitle` varchar(255) NOT NULL DEFAULT '',
     `website` varchar(255) NOT NULL DEFAULT '',
-    `emailSettings` tinyint unsigned NOT NULL DEFAULT '0',
+    `emailSettings` tinyint unsigned NOT NULL DEFAULT '3',
     `itemsPerPage` int unsigned,
     `mod` tinyint(1) unsigned NOT NULL DEFAULT '0',
     `nowordfilter` tinyint(1) unsigned NOT NULL DEFAULT '0',
