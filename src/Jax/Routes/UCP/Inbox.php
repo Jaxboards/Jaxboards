@@ -118,14 +118,10 @@ final readonly class Inbox
         // Send em an email!
         if (($member->emailSettings & 2) !== 0) {
             $fromName = $this->user->get()->displayName;
-            $this->mailer->mailTemplate(
-                $member->email,
-                'email/message-notification',
-                [
-                    'fromName' => $fromName,
-                    'inboxURL' => $inboxURL,
-                ]
-            );
+            $this->mailer->mailTemplate($member->email, 'email/message-notification', [
+                'fromName' => $fromName,
+                'inboxURL' => $inboxURL,
+            ]);
         }
 
         return null;

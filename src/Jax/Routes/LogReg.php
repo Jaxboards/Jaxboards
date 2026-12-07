@@ -369,11 +369,12 @@ final class LogReg implements Route
                     ]);
 
                     $mailResult = $this->mailer->mailTemplate($member->email, 'email/recover-password', [
-                        'forgotPasswordLink' => $this->router->getRootURL()
-                            . $this->router->url('forgotPassword', [
-                                'uid' => $member->id,
-                                'tokenId' => rawurlencode($token->token),
-                            ])
+                        'forgotPasswordLink' =>
+                            $this->router->getRootURL()
+                                . $this->router->url('forgotPassword', [
+                                    'uid' => $member->id,
+                                    'tokenId' => rawurlencode($token->token),
+                                ]),
                     ]);
 
                     if (!$mailResult) {

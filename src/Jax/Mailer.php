@@ -44,12 +44,12 @@ final readonly class Mailer
      *
      * @param array<mixed> $parameters
      */
-    public function mailTemplate(string $email, string $template, array $parameters)
+    public function mailTemplate(string $email, string $template, array $parameters): bool
     {
         $rendered = $this->template->render($template, [
             ...$parameters,
             'boardName' => $this->config->getSetting('boardname') ?: 'Jaxboards',
-            'boardURL' => $this->router->getRootURL()
+            'boardURL' => $this->router->getRootURL(),
         ]);
         $seperator = '--------';
         $split = explode($seperator, $rendered);
