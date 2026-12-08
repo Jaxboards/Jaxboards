@@ -10,9 +10,11 @@ use Jax\Constants\Groups;
 use Jax\Database\Database;
 use Jax\Date;
 use Jax\Interfaces\Route;
+use Jax\Mailer;
 use Jax\Models\Activity;
 use Jax\Models\Member;
 use Jax\Models\Skin;
+use Jax\Models\Token;
 use Jax\Page;
 use Jax\Request;
 use Jax\Router;
@@ -42,6 +44,7 @@ final readonly class UCP implements Route
         private Database $database,
         private Date $date,
         private Inbox $inbox,
+        private Mailer $mailer,
         private Page $page,
         private Request $request,
         private Router $router,
@@ -222,45 +225,100 @@ final readonly class UCP implements Route
         ]);
     }
 
-    private function showEmailSettings(): ?string
+    private function sendEmailVerification(string $currentEmail, string $newEmail): bool
     {
-        $error = null;
-        $email = $this->request->asString->post('email');
+        $token = Token::create([
+            'uid' => $this->user->get()->id,
+        ]);
+
+        return $this->mailer->mailTemplate($currentEmail, 'email/verify-email-change', [
+            'newEmail' => $newEmail,
+            'user' => $this->user->get(),
+            'token' => $token->token
+        ]);
+    }
+
+    private function saveEmailSettings(): ?string
+    {
+        $currentEmail = $this->user->get()->email;
+        $newEmail = $this->request->asString->post('email');
         $notifications = (bool) $this->request->post('notifications');
         $adminEmails = (bool) $this->request->post('adminemails');
 
-        if ($this->request->post('submit') !== null) {
-            if ($email && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                $error = 'Please enter a valid email!';
+        $updatedSettings = [
+            'emailSettings' => ($notifications ? 2 : 0) + ($adminEmails ? 1 : 0),
+        ];
+
+        if ($newEmail != $currentEmail) {
+            if (!filter_var($newEmail, FILTER_VALIDATE_EMAIL)) {
+                return 'Please enter a valid email!';
             }
 
-            if ($error !== null) {
-                $this->page->command('error', $error);
-
-                return null;
+            if ($currentEmail) {
+                if (!$this->sendEmailVerification($currentEmail, $newEmail)) {
+                    return 'Error sending email notification to current email address';
+                }
+            } else {
+                $updatedSettings['email'] = $newEmail;
             }
+        }
 
-            $this->user->setBulk([
-                'email' => $this->request->asString->post('email'),
-                'emailSettings' => ($notifications ? 2 : 0) + ($adminEmails ? 1 : 0),
-            ]);
+        $this->user->setBulk($updatedSettings);
 
-            $emailSettingsURL = $this->router->url('ucp', ['what' => 'email']);
+        return null;
+    }
 
-            return <<<HTML
-                Email settings updated.
-                <br><br>
-                <a href="{$emailSettingsURL}">Back</a>
-                HTML;
+    private function actuallyUpdateEmail(string $token, string $newEmail): ?string
+    {
+        if (!filter_var($newEmail, FILTER_VALIDATE_EMAIL)) {
+            return 'Please enter a valid email!';
+        }
+
+
+        $tokenModel = Token::selectOne('WHERE `token`=? AND `uid`=?', $token, $this->user->get()->id);
+
+        if (!$tokenModel) {
+            return 'Invalid token';
+        }
+
+        $tokenModel->delete();
+        $this->user->set('email', $newEmail);
+
+        return null;
+    }
+
+    private function showEmailSettings(): ?string
+    {
+        $error = null;
+        $success = null;
+
+        $updated = $this->request->post('submit') !== null;
+        $token = $this->request->get('token');
+
+        if ($updated) {
+            $error = $this->saveEmailSettings();
+        }
+
+        if ($token) {
+            $newEmail = $this->request->asString->get('newEmail');
+            $error = $this->actuallyUpdateEmail($token, $newEmail);
+            if (!$error) {
+                $success = 'Email successfully changed to ' . $newEmail;
+            }
         }
 
         $emailSettings = $this->user->get()->emailSettings;
+        $newEmail = $this->request->asString->post('email');
 
         return $this->template->render('ucp/email-settings', [
-            'changeEmail' => $this->request->both('changeEmail'),
-            'user' => $this->user->get(),
-            'notificationsEnabled' => ($emailSettings & 2) !== 0,
             'adminEmailsEnabled' => ($emailSettings & 1) !== 0,
+            'changeEmail' => $this->request->both('changeEmail'),
+            'emailChanged' => $newEmail && $newEmail != $this->user->get()->email,
+            'error' => $error,
+            'success' => $success,
+            'notificationsEnabled' => ($emailSettings & 2) !== 0,
+            'updated' => $updated,
+            'user' => $this->user->get(),
         ]);
     }
 
@@ -344,23 +402,25 @@ final readonly class UCP implements Route
             : null;
         unset($data['dob_day'], $data['dob_month'], $data['dob_year']);
 
-        foreach ([
-            'contactAIM' => 'AIM username',
-            'contactBlueSky' => 'Bluesky username',
-            'contactDiscord' => 'Discord ID',
-            'contactGoogleChat' => 'Google Chat username',
-            'contactMSN' => 'MSN username',
-            'contactSkype' => 'Skype username',
-            'contactSteam' => 'Steam username',
-            'contactTwitter' => 'Twitter username',
-            'contactYIM' => 'YIM username',
-            'contactYoutube' => 'YouTube username',
-            'displayName' => 'Display name',
-            'fullName' => 'Full name',
-            'location' => 'Location',
-            'usertitle' => 'User Title',
-            'website' => 'Website URL',
-        ] as $field => $fieldLabel) {
+        foreach (
+            [
+                'contactAIM' => 'AIM username',
+                'contactBlueSky' => 'Bluesky username',
+                'contactDiscord' => 'Discord ID',
+                'contactGoogleChat' => 'Google Chat username',
+                'contactMSN' => 'MSN username',
+                'contactSkype' => 'Skype username',
+                'contactSteam' => 'Steam username',
+                'contactTwitter' => 'Twitter username',
+                'contactYIM' => 'YIM username',
+                'contactYoutube' => 'YouTube username',
+                'displayName' => 'Display name',
+                'fullName' => 'Full name',
+                'location' => 'Location',
+                'usertitle' => 'User Title',
+                'website' => 'Website URL',
+            ] as $field => $fieldLabel
+        ) {
             if (mb_strstr($field, 'contact') !== false && preg_match('/[^\w.@]/', (string) $data[$field])) {
                 return "Invalid characters in {$fieldLabel}";
             }

@@ -1,0 +1,13 @@
+Verify Email Change to {{ newEmail }}
+--------
+You are receiving this email because you've requested an email change to your account <strong>{{ user.displayName }}</strong> on <a href="{{ boardURL }}">{{ boardName }}</a><br>
+<br>
+If you did not request this change, please delete this email and update your account password as it may have been compromised.<br>
+<br>
+If you DID request this change, please <a
+  href="{{ boardURL }}{{ url('ucp', {
+  what: 'email',
+  newEmail: newEmail,
+  token: token
+}) }}"
+>confirm your new email should be <strong>{{ newEmail }}</strong></a>.
