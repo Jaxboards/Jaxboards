@@ -250,7 +250,7 @@ final readonly class UCP implements Route
             'emailSettings' => ($notifications ? 2 : 0) + ($adminEmails ? 1 : 0),
         ];
 
-        if ($newEmail != $currentEmail) {
+        if ($newEmail !== null && $newEmail !== $currentEmail) {
             if (!filter_var($newEmail, FILTER_VALIDATE_EMAIL)) {
                 return 'Please enter a valid email!';
             }
@@ -293,14 +293,15 @@ final readonly class UCP implements Route
         $success = null;
 
         $updated = $this->request->post('submit') !== null;
-        $token = $this->request->get('token');
+        $token = $this->request->asString->get('token');
+        $newEmail = $this->request->asString->get('newEmail');
+
 
         if ($updated) {
             $error = $this->saveEmailSettings();
         }
 
-        if ($token) {
-            $newEmail = $this->request->asString->get('newEmail');
+        if ($token && $newEmail) {
             $error = $this->actuallyUpdateEmail($token, $newEmail);
             if (!$error) {
                 $success = 'Email successfully changed to ' . $newEmail;
