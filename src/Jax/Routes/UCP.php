@@ -23,6 +23,7 @@ use Jax\Template;
 use Jax\TextFormatting;
 use Jax\User;
 use Override;
+use SensitiveParameter;
 
 use function filter_var;
 use function is_string;
@@ -234,7 +235,7 @@ final readonly class UCP implements Route
         return $this->mailer->mailTemplate($currentEmail, 'email/verify-email-change', [
             'newEmail' => $newEmail,
             'user' => $this->user->get(),
-            'token' => $token->token
+            'token' => $token->token,
         ]);
     }
 
@@ -254,7 +255,7 @@ final readonly class UCP implements Route
                 return 'Please enter a valid email!';
             }
 
-            if ($currentEmail) {
+            if ($currentEmail !== '' && $currentEmail !== '0') {
                 if (!$this->sendEmailVerification($currentEmail, $newEmail)) {
                     return 'Error sending email notification to current email address';
                 }
@@ -268,16 +269,15 @@ final readonly class UCP implements Route
         return null;
     }
 
-    private function actuallyUpdateEmail(string $token, string $newEmail): ?string
+    private function actuallyUpdateEmail(#[SensitiveParameter] string $token, string $newEmail): ?string
     {
         if (!filter_var($newEmail, FILTER_VALIDATE_EMAIL)) {
             return 'Please enter a valid email!';
         }
 
-
         $tokenModel = Token::selectOne('WHERE `token`=? AND `uid`=?', $token, $this->user->get()->id);
 
-        if (!$tokenModel) {
+        if (!$tokenModel instanceof Token) {
             return 'Invalid token';
         }
 
@@ -287,7 +287,7 @@ final readonly class UCP implements Route
         return null;
     }
 
-    private function showEmailSettings(): ?string
+    private function showEmailSettings(): string
     {
         $error = null;
         $success = null;
@@ -313,7 +313,7 @@ final readonly class UCP implements Route
         return $this->template->render('ucp/email-settings', [
             'adminEmailsEnabled' => ($emailSettings & 1) !== 0,
             'changeEmail' => $this->request->both('changeEmail'),
-            'emailChanged' => $newEmail && $newEmail != $this->user->get()->email,
+            'emailChanged' => $newEmail && $newEmail !== $this->user->get()->email,
             'error' => $error,
             'success' => $success,
             'notificationsEnabled' => ($emailSettings & 2) !== 0,
@@ -402,25 +402,23 @@ final readonly class UCP implements Route
             : null;
         unset($data['dob_day'], $data['dob_month'], $data['dob_year']);
 
-        foreach (
-            [
-                'contactAIM' => 'AIM username',
-                'contactBlueSky' => 'Bluesky username',
-                'contactDiscord' => 'Discord ID',
-                'contactGoogleChat' => 'Google Chat username',
-                'contactMSN' => 'MSN username',
-                'contactSkype' => 'Skype username',
-                'contactSteam' => 'Steam username',
-                'contactTwitter' => 'Twitter username',
-                'contactYIM' => 'YIM username',
-                'contactYoutube' => 'YouTube username',
-                'displayName' => 'Display name',
-                'fullName' => 'Full name',
-                'location' => 'Location',
-                'usertitle' => 'User Title',
-                'website' => 'Website URL',
-            ] as $field => $fieldLabel
-        ) {
+        foreach ([
+            'contactAIM' => 'AIM username',
+            'contactBlueSky' => 'Bluesky username',
+            'contactDiscord' => 'Discord ID',
+            'contactGoogleChat' => 'Google Chat username',
+            'contactMSN' => 'MSN username',
+            'contactSkype' => 'Skype username',
+            'contactSteam' => 'Steam username',
+            'contactTwitter' => 'Twitter username',
+            'contactYIM' => 'YIM username',
+            'contactYoutube' => 'YouTube username',
+            'displayName' => 'Display name',
+            'fullName' => 'Full name',
+            'location' => 'Location',
+            'usertitle' => 'User Title',
+            'website' => 'Website URL',
+        ] as $field => $fieldLabel) {
             if (mb_strstr($field, 'contact') !== false && preg_match('/[^\w.@]/', (string) $data[$field])) {
                 return "Invalid characters in {$fieldLabel}";
             }
