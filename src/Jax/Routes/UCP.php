@@ -402,25 +402,23 @@ final readonly class UCP implements Route
             : null;
         unset($data['dob_day'], $data['dob_month'], $data['dob_year']);
 
-        foreach (
-            [
-                'contactAIM' => 'AIM username',
-                'contactBlueSky' => 'Bluesky username',
-                'contactDiscord' => 'Discord ID',
-                'contactGoogleChat' => 'Google Chat username',
-                'contactMSN' => 'MSN username',
-                'contactSkype' => 'Skype username',
-                'contactSteam' => 'Steam username',
-                'contactTwitter' => 'Twitter username',
-                'contactYIM' => 'YIM username',
-                'contactYoutube' => 'YouTube username',
-                'displayName' => 'Display name',
-                'fullName' => 'Full name',
-                'location' => 'Location',
-                'usertitle' => 'User Title',
-                'website' => 'Website URL',
-            ] as $field => $fieldLabel
-        ) {
+        foreach ([
+            'contactAIM' => 'AIM username',
+            'contactBlueSky' => 'Bluesky username',
+            'contactDiscord' => 'Discord ID',
+            'contactGoogleChat' => 'Google Chat username',
+            'contactMSN' => 'MSN username',
+            'contactSkype' => 'Skype username',
+            'contactSteam' => 'Steam username',
+            'contactTwitter' => 'Twitter username',
+            'contactYIM' => 'YIM username',
+            'contactYoutube' => 'YouTube username',
+            'displayName' => 'Display name',
+            'fullName' => 'Full name',
+            'location' => 'Location',
+            'usertitle' => 'User Title',
+            'website' => 'Website URL',
+        ] as $field => $fieldLabel) {
             if (mb_strstr($field, 'contact') !== false && preg_match('/[^\w.@]/', (string) $data[$field])) {
                 return "Invalid characters in {$fieldLabel}";
             }
