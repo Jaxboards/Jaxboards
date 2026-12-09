@@ -296,7 +296,6 @@ final readonly class UCP implements Route
         $token = $this->request->asString->get('token');
         $newEmail = $this->request->asString->get('newEmail');
 
-
         if ($updated) {
             $error = $this->saveEmailSettings();
         }
