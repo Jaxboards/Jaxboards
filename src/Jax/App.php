@@ -192,7 +192,7 @@ final readonly class App
     {
         $this->page->append(
             'SCRIPT',
-            '<script type="module" src="' . $this->router->getStaticAsset('assets/app.js') . '" defer></script>',
+            '<script type="module" src="' . $this->router->getStaticAsset('assets/app.js') . '"></script>',
         );
 
         $this->page->append('LOGO', $this->template->render('global/logo', [
