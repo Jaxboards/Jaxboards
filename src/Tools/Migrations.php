@@ -10,6 +10,8 @@ use DI\NotFoundException;
 use Jax\Database\Database;
 use Jax\Database\Utils;
 use Jax\DebugLog;
+use Jax\Models\Service\Directory as ServiceDirectory;
+use Jax\ServiceConfig;
 use Override;
 use PDOException;
 use Tools\Migrations\Migration;
@@ -33,6 +35,7 @@ final readonly class Migrations implements CLIRoute
         private DebugLog $debugLog,
         private Database $database,
         private Utils $utils,
+        private ServiceConfig $serviceConfig,
     ) {}
 
     public function getDBVersion(): int
@@ -73,6 +76,25 @@ final readonly class Migrations implements CLIRoute
 
     private function runMigrations(): void
     {
+        if ($this->serviceConfig->getSetting('service')) {
+            $boards = ServiceDirectory::selectMany();
+            foreach ($boards as $board) {
+                $this->console->log('Running migration for ' . $board->boardname);
+                $this->runMigration($board->boardname . '_');
+            }
+
+            return;
+        }
+
+        $this->runMigration();
+    }
+
+    private function runMigration(?string $prefix = null): void
+    {
+        if ($prefix !== null) {
+            $this->database->setPrefix($prefix);
+        }
+
         $migrations = $this->utils->getMigrations();
 
         $dbVersion = $this->getDBVersion();
@@ -101,5 +123,7 @@ final readonly class Migrations implements CLIRoute
         $this->console->log(implode(PHP_EOL, $this->debugLog->getLog()));
 
         $this->console->success('You are currently up to date! DB Version: ' . $this->getDBVersion());
+
+        $this->debugLog->clear();
     }
 }
