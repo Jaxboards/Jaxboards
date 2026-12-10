@@ -123,5 +123,7 @@ final readonly class Migrations implements CLIRoute
         $this->console->log(implode(PHP_EOL, $this->debugLog->getLog()));
 
         $this->console->success('You are currently up to date! DB Version: ' . $this->getDBVersion());
+
+        $this->debugLog->clear();
     }
 }

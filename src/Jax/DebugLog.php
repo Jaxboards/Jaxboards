@@ -46,4 +46,9 @@ final class DebugLog
             [],
         );
     }
+
+    public function clear(): void
+    {
+        $this->lines = [];
+    }
 }
