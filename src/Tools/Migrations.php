@@ -7,7 +7,6 @@ namespace Tools;
 use DI\Container;
 use DI\DependencyException;
 use DI\NotFoundException;
-use Directory;
 use Jax\Database\Database;
 use Jax\Database\Utils;
 use Jax\DebugLog;
@@ -70,7 +69,7 @@ final readonly class Migrations implements CLIRoute
         try {
             $model = $this->container->get("Jax\\Models\\{$modelName}");
             $this->console->log($this->utils->createTableQueryFromModel($model));
-        } catch (NotFoundException | DependencyException) {
+        } catch (NotFoundException|DependencyException) {
             $this->console->error('Cannot find model: ' . $modelName);
         }
     }
@@ -83,6 +82,7 @@ final readonly class Migrations implements CLIRoute
                 $this->console->log('Running migration for ' . $board->boardname);
                 $this->runMigration($board->boardname . '_');
             }
+
             return;
         }
 
