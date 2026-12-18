@@ -36,6 +36,7 @@ final readonly class BotDetector
         'DotBot' => 'DotBot',
         'DuckDuckBot' => 'DuckDuckGo',
         'ElevenlabsCrawler' => 'Elevenlabs',
+        'ExaSearchBot' => 'Exa',
         'Expanse' => 'Expanse',
         'expo-research-bot' => 'ExpoResearch',
         'facebookexternalhit' => 'Facebook',
