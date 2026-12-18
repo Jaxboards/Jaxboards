@@ -12,14 +12,12 @@ use Jax\Models\Token;
 
 use function array_key_exists;
 use function ini_set;
-use function is_numeric;
 use function json_decode;
 use function json_encode;
 use function libxml_clear_errors;
 use function libxml_use_internal_errors;
 use function mb_strlen;
 use function mb_substr;
-use function mktime;
 use function session_id;
 use function session_start;
 use function str_contains;
@@ -105,8 +103,8 @@ final class Session
             // Only exists to replace serialize with json_encode
             $this->vars = (
                 str_starts_with($session->vars, '{')
-                ? json_decode($session->vars, true, flags: JSON_THROW_ON_ERROR)
-                : unserialize($session->vars)
+                    ? json_decode($session->vars, true, flags: JSON_THROW_ON_ERROR)
+                    : unserialize($session->vars)
             ) ?: [];
 
             return;
@@ -208,11 +206,15 @@ final class Session
         }
 
         // Clean sessions
-        $this->database->delete('session', 'WHERE `lastUpdate`<? OR (`uid` IS NULL AND `lastUpdate`<?)', $this->database->datetime($yesterday), $this->database->datetime($timeAgo));
+        $this->database->delete(
+            'session',
+            'WHERE `lastUpdate`<? OR (`uid` IS NULL AND `lastUpdate`<?)',
+            $this->database->datetime($yesterday),
+            $this->database->datetime($timeAgo),
+        );
 
         // Delete all expired tokens as well while we're here...
         $this->database->delete('tokens', 'WHERE `expires`<=?', $this->database->datetime());
-
 
         return true;
     }
