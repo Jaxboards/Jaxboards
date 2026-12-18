@@ -105,8 +105,8 @@ final class Session
             // Only exists to replace serialize with json_encode
             $this->vars = (
                 str_starts_with($session->vars, '{')
-                    ? json_decode($session->vars, true, flags: JSON_THROW_ON_ERROR)
-                    : unserialize($session->vars)
+                ? json_decode($session->vars, true, flags: JSON_THROW_ON_ERROR)
+                : unserialize($session->vars)
             ) ?: [];
 
             return;
@@ -178,26 +178,19 @@ final class Session
 
     public function clean(?int $uid): bool
     {
-        $timeago = Carbon::now('UTC')->subSeconds($this->config->getSetting('timetologout') ?? 900)->getTimestamp();
-        if (!is_numeric($uid) || $uid < 1) {
-            $uid = null;
-        } else {
-            $result = $this->database->select('MAX(`lastAction`) AS `lastAction`', 'session', 'WHERE `uid`=?', $uid);
-            $lastAction = $this->database->arow($result);
-            $this->database->disposeresult($result);
+        $timeAgo = Carbon::now('UTC')->subSeconds($this->config->getSetting('timetologout') ?? 900)->getTimestamp();
+        $yesterday = Carbon::yesterday('UTC')->getTimestamp();
 
+        if ($uid > 0) {
             $this->database->delete(
                 'session',
                 'WHERE `uid`=? AND `lastUpdate`<?',
                 $uid,
-                $this->database->datetime($timeago),
+                $this->database->datetime($timeAgo),
             );
-            // Delete all expired tokens as well while we're here...
-            $this->database->delete('tokens', 'WHERE `expires`<=?', $this->database->datetime());
         }
 
-        $yesterday = mktime(0, 0, 0) ?: 0;
-        $sessions = ModelsSession::selectMany('WHERE `lastUpdate`<?', $this->database->datetime($yesterday));
+        $sessions = ModelsSession::selectMany('WHERE `lastUpdate`<=?', $this->database->datetime($yesterday));
 
         foreach ($sessions as $session) {
             if (!$session->uid) {
@@ -214,10 +207,12 @@ final class Session
             );
         }
 
-        $this->database->delete('session', <<<'SQL'
-            WHERE `lastUpdate`<?
-                OR (`uid` IS NULL AND `lastUpdate`<?)
-            SQL, $this->database->datetime($yesterday), $this->database->datetime($timeago));
+        // Clean sessions
+        $this->database->delete('session', 'WHERE `lastUpdate`<? OR (`uid` IS NULL AND `lastUpdate`<?)', $this->database->datetime($yesterday), $this->database->datetime($timeAgo));
+
+        // Delete all expired tokens as well while we're here...
+        $this->database->delete('tokens', 'WHERE `expires`<=?', $this->database->datetime());
+
 
         return true;
     }
