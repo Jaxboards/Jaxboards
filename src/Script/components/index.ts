@@ -11,6 +11,7 @@ import ImageResizer from "./image-resizer";
 import Link from "./link";
 import Othello from "./othello";
 import PageList from "./page-list";
+import PermaLink from "./permalink";
 import Spoiler from "./spoiler";
 import Switch from "./switch";
 import Tabs from "./tabs";
@@ -29,6 +30,7 @@ export default [
   Link,
   Othello,
   PageList,
+  PermaLink,
   Spoiler,
   Switch,
   Tabs,
