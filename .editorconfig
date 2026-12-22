@@ -15,3 +15,6 @@ trim_trailing_whitespace = true
 # PHP makes use of 4 space indentation
 [*.php]
 indent_size = 4
+
+[*.twig]
+indent_size = 4
