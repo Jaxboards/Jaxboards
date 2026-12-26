@@ -1346,6 +1346,10 @@ a {
   display: none;
 }
 
+#post-preview .box .content {
+	padding: 2px;
+}
+
 /* Search */
 #searchresults .content {
   padding: 10px;
