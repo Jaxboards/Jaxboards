@@ -1,0 +1,21 @@
+<table data-move-number="{{ moveNumber }}" class="bbcode checkerboard {{ game }}">
+    <tr>
+        <th scope="col"></th>
+        <th scope="col">A</th>
+        <th scope="col">B</th>
+        <th scope="col">C</th>
+        <th scope="col">D</th>
+        <th scope="col">E</th>
+        <th scope="col">F</th>
+        <th scope="col">G</th>
+        <th scope="col">H</th>
+    </tr>
+    {% for rowNumber, row in pieces %}
+        <tr>
+            <th scope="row">{{ 8 - rowNumber }}</th>
+            {% for column in row %}
+                <td>{{ column|raw }}</td>
+            {% endfor %}
+        </tr>
+    {% endfor %}
+</table>

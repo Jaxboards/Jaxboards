@@ -1,0 +1,19 @@
+<table class="bbcode othello" data-move-number="{{ moveNumber }}">
+    <tbody>
+        {% for row in pieces %}
+            <tr>
+                {% for color in row %}
+                    <td>
+                        {% if color %}
+                            <div class="piece {{ color }}"></div>
+                        {% endif %}
+                    </td>
+                {% endfor %}
+            </tr>
+        {% endfor %}
+    </tbody>
+    <tfoot>
+        <td colspan="4">White: <span class="score-white">{{ whiteScore }}</span></td>
+        <td colspan="4">Black: <span class="score-black">{{ blackScore }}</span></td>
+    </tfoot>
+</table>

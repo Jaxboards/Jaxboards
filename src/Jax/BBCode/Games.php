@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Jax\BBCode;
 
+use Jax\Template;
+
 use function array_key_exists;
 use function explode;
 use function mb_substr_count;
@@ -13,6 +15,7 @@ use function trim;
 
 final class Games
 {
+    public function __construct(private Template $template) {}
     /**
      * @param array<string> $match
      */
@@ -140,38 +143,31 @@ final class Games
         // replace numbers with empty squares
         $state = preg_replace_callback('/[0-8]/', static fn($match) => str_repeat(' ', (int) $match[0]), $state);
 
-        $state = explode('/', (string) $state);
+        $rows = explode('/', (string) $state);
 
-        $board = '';
+        $pieces = [];
 
         for ($row = 0; $row < 8; ++$row) {
-            $cells = '';
             for ($col = 0; $col < 8; ++$col) {
-                $piece = $state[$row][$col] ?? '';
+                $piece = $rows[$row][$col] ?? '';
 
-                if (trim($piece) !== '' && trim($piece) !== '0') {
-                    $color = $piece === 'b' ? 'black' : 'white';
-                    $piece = "<div class=\"piece {$color}\"></div>";
-                }
-
-                $cells .= "<td>{$piece}</td>";
+                $pieces[$row][] = match ($piece) {
+                    'b' => 'black',
+                    'w' => 'white',
+                    default => '',
+                };
             }
-
-            $board .= "<tr>{$cells}</tr>";
         }
 
-        $table = 'table';
+        $whiteScore = mb_substr_count($state, 'w');
+        $blackScore = mb_substr_count($state, 'b');
 
-        $whiteScore = mb_substr_count($board, 'w');
-        $blackScore = mb_substr_count($board, 'b');
-
-        return "<{$table} class=\"bbcode othello\" data-move-number=\"{$moveNumber}\">
-            <tbody>{$board}</tbody>
-            <tfoot>
-                <td colspan=\"4\">White: <span class=\"score-white\">{$whiteScore}</span></td>
-                <td colspan=\"4\">Black: <span class=\"score-black\">{$blackScore}</span></td>
-            </tfoot>
-        </{$table}>";
+        return $this->template->render('bbcode/othello', [
+            'whiteScore' => $whiteScore,
+            'blackScore' => $blackScore,
+            'moveNumber' => $moveNumber,
+            'pieces' => $pieces,
+        ]);
     }
 
     /**
@@ -181,31 +177,10 @@ final class Games
      */
     private function renderCheckerBoard(array $pieces, string $game = 'chess', int $moveNumber = 1): string
     {
-        $board = <<<'HTML'
-            <tr>
-                <th scope="col"></th>
-                <th scope="col">A</th>
-                <th scope="col">B</th>
-                <th scope="col">C</th>
-                <th scope="col">D</th>
-                <th scope="col">E</th>
-                <th scope="col">F</th>
-                <th scope="col">G</th>
-                <th scope="col">H</th>
-            </tr>
-            HTML;
-
-        for ($row = 0; $row < 8; ++$row) {
-            $cells = '';
-            for ($column = 0; $column < 8; ++$column) {
-                $cells .= '<td>' . $pieces[$row][$column] . '</td>';
-            }
-
-            $board .= "<tr><th scope='row'>" . (8 - $row) . "</th>{$cells}</tr>";
-        }
-
-        $table = 'table';
-
-        return "<{$table} data-move-number='{$moveNumber}' class='bbcode checkerboard {$game}'>{$board}</table>";
+        return $this->template->render('bbcode/checkerboard', [
+            'moveNumber' => $moveNumber,
+            'game' => $game,
+            'pieces' => $pieces,
+        ]);
     }
 }
