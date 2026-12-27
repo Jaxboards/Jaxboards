@@ -100,9 +100,9 @@ final readonly class Games
         $moveNumber = (int) ($parts[1] ?? '1');
 
         // replace numbers with empty squares
-        $state = preg_replace_callback('/[0-8]/', static fn($match) => str_repeat(' ', (int) $match[0]), $state);
+        $state = (string) preg_replace_callback('/[0-8]/', static fn($match) => str_repeat(' ', (int) $match[0]), $state);
 
-        $state = explode('/', (string) $state);
+        $state = explode('/', $state);
 
         $red = [
             'r' => '🔴',
@@ -144,17 +144,15 @@ final readonly class Games
         $moveNumber = (int) ($parts[1] ?? '1');
 
         // replace numbers with empty squares
-        $state = preg_replace_callback('/[0-8]/', static fn($match) => str_repeat(' ', (int) $match[0]), $state);
+        $state = (string) preg_replace_callback('/[0-8]/', static fn($match) => str_repeat(' ', (int) $match[0]), $state);
 
-        $rows = explode('/', (string) $state);
+        $rows = explode('/', $state);
 
         $pieces = [];
 
         for ($row = 0; $row < 8; ++$row) {
             for ($col = 0; $col < 8; ++$col) {
-                $piece = $rows[$row][$col] ?? '';
-
-                $pieces[$row][] = match ($piece) {
+                $pieces[$row][] = match ($rows[$row][$col] ?? '') {
                     'b' => 'black',
                     'w' => 'white',
                     default => '',
@@ -162,8 +160,8 @@ final readonly class Games
             }
         }
 
-        $whiteScore = mb_substr_count((string) $state, 'w');
-        $blackScore = mb_substr_count((string) $state, 'b');
+        $whiteScore = mb_substr_count($state, 'w');
+        $blackScore = mb_substr_count($state, 'b');
 
         return $this->template->render('bbcode/othello', [
             'whiteScore' => $whiteScore,
