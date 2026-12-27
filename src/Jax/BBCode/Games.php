@@ -100,7 +100,11 @@ final readonly class Games
         $moveNumber = (int) ($parts[1] ?? '1');
 
         // replace numbers with empty squares
-        $state = (string) preg_replace_callback('/[0-8]/', static fn($match) => str_repeat(' ', (int) $match[0]), $state);
+        $state = (string) preg_replace_callback(
+            '/[0-8]/',
+            static fn($match) => str_repeat(' ', (int) $match[0]),
+            $state,
+        );
 
         $state = explode('/', $state);
 
@@ -144,7 +148,11 @@ final readonly class Games
         $moveNumber = (int) ($parts[1] ?? '1');
 
         // replace numbers with empty squares
-        $state = (string) preg_replace_callback('/[0-8]/', static fn($match) => str_repeat(' ', (int) $match[0]), $state);
+        $state = (string) preg_replace_callback(
+            '/[0-8]/',
+            static fn($match) => str_repeat(' ', (int) $match[0]),
+            $state,
+        );
 
         $rows = explode('/', $state);
 
