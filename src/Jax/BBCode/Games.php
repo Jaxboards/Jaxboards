@@ -13,9 +13,12 @@ use function preg_replace_callback;
 use function str_repeat;
 use function trim;
 
-final class Games
+final readonly class Games
 {
-    public function __construct(private Template $template) {}
+    public function __construct(
+        private Template $template,
+    ) {}
+
     /**
      * @param array<string> $match
      */
@@ -159,8 +162,8 @@ final class Games
             }
         }
 
-        $whiteScore = mb_substr_count($state, 'w');
-        $blackScore = mb_substr_count($state, 'b');
+        $whiteScore = mb_substr_count((string) $state, 'w');
+        $blackScore = mb_substr_count((string) $state, 'b');
 
         return $this->template->render('bbcode/othello', [
             'whiteScore' => $whiteScore,
