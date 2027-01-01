@@ -126,7 +126,7 @@ final readonly class MySQL implements Adapter
             case 'string':
                 $type = 'varchar';
 
-            // no break
+                // no break
             default:
                 break;
         }

@@ -77,7 +77,9 @@ abstract class Model
     {
         $reflectionClass = new ReflectionClass(static::class);
         $attributes = array_merge(...array_map(
-            static fn(ReflectionProperty $reflectionProperty): array => $reflectionProperty->getAttributes(Column::class),
+            static fn(ReflectionProperty $reflectionProperty): array => $reflectionProperty->getAttributes(
+                Column::class,
+            ),
             $reflectionClass->getProperties(),
         ));
 

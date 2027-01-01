@@ -198,10 +198,12 @@ final readonly class ModControls implements Route
             return $this->page->error('You do not have permission to edit this profile.');
         }
 
-        return $page
-        . $this->template->render('modcontrols/edit-member', [
-            'member' => $member,
-        ]);
+        return (
+            $page
+            . $this->template->render('modcontrols/edit-member', [
+                'member' => $member,
+            ])
+        );
     }
 
     private function selectMemberToEdit(): string

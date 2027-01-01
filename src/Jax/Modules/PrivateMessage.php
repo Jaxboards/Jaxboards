@@ -127,19 +127,13 @@ final readonly class PrivateMessage implements Module
      */
     public function sendcmd(array $cmd, int $uid): bool
     {
-        $result = $this->database->special(
-            <<<'SQL'
-                UPDATE %t
-                SET `runonce`=CONCAT(`runonce`,?)
-                WHERE `uid`=? AND `lastUpdate`>?
-                SQL,
-            [
-                'session',
-            ],
-            json_encode($cmd) . PHP_EOL,
-            $uid,
-            $this->database->datetime(Carbon::now()->subSeconds(10)->getTimestamp()),
-        );
+        $result = $this->database->special(<<<'SQL'
+            UPDATE %t
+            SET `runonce`=CONCAT(`runonce`,?)
+            WHERE `uid`=? AND `lastUpdate`>?
+            SQL, [
+            'session',
+        ], json_encode($cmd) . PHP_EOL, $uid, $this->database->datetime(Carbon::now()->subSeconds(10)->getTimestamp()));
 
         return $this->database->affectedRows($result) !== 0;
     }

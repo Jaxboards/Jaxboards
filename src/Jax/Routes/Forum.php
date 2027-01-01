@@ -206,10 +206,12 @@ final class Forum implements Route
      */
     private function renderTopicListing(ModelsForum $modelsForum, array $topics): string
     {
-        $memberIds = $topics !== [] ? array_merge(...array_map(static fn(Topic $topic): array => [
+        $memberIds = $topics !== []
+            ? array_merge(...array_map(static fn(Topic $topic): array => [
                 $topic->author,
                 $topic->lastPostUser,
-            ], $topics)) : [];
+            ], $topics))
+            : [];
 
         $membersById = $memberIds !== []
             ? Lodash::keyBy(

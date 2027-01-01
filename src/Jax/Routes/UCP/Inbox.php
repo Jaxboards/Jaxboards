@@ -101,11 +101,12 @@ final readonly class Inbox
         $message->insert();
 
         // Give them a notification.
-        $cmd = json_encode([
-            'newmessage',
-            'You have a new message from ' . $this->user->get()->displayName,
-            $message->id,
-        ], JSON_THROW_ON_ERROR) . PHP_EOL;
+        $cmd =
+            json_encode([
+                'newmessage',
+                'You have a new message from ' . $this->user->get()->displayName,
+                $message->id,
+            ], JSON_THROW_ON_ERROR) . PHP_EOL;
 
         $this->database->special(<<<'SQL'
             UPDATE %t

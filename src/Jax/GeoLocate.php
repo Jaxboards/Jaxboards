@@ -40,13 +40,12 @@ final readonly class GeoLocate
         $asciiA = 65;
         $letterA = 127_462;
 
-        $letters = array_map(
-            static fn($letter): string => mb_chr(mb_ord($letter) - $asciiA + $letterA),
-            [
-                $isoCode[0],
-                $isoCode[1],
-            ],
-        );
+        $letters = array_map(static fn($letter): string => mb_chr(
+            mb_ord($letter) - $asciiA + $letterA,
+        ), [
+            $isoCode[0],
+            $isoCode[1],
+        ]);
 
         return implode('', $letters);
     }

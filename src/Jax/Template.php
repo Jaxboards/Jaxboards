@@ -173,9 +173,9 @@ final class Template
                 fn(?string $string) => $this->container->get(TextFormatting::class)->theWorksInline($string),
                 ['is_safe' => ['html']],
             ),
-            new TwigFilter('wordFilter', fn(?string $string) => $this->container->get(TextFormatting::class)->wordFilter(
-                $string,
-            )),
+            new TwigFilter('wordFilter', fn(?string $string) => $this->container->get(
+                TextFormatting::class,
+            )->wordFilter($string)),
         ]);
     }
 }

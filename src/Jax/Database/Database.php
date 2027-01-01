@@ -77,7 +77,8 @@ final class Database
     public function connect(
         string $host = '',
         string $user = '',
-        #[SensitiveParameter] string $password = '',
+        #[SensitiveParameter]
+        string $password = '',
         string $database = '',
         string $prefix = '',
         string $driver = '',

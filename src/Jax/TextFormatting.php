@@ -247,10 +247,12 @@ final readonly class TextFormatting
     {
         [, $space, $emoteText] = $match;
 
-        return $space
-        . $this->template->render('bbcode/emote', [
-            'image' => $this->rules->getEmotes()[$emoteText],
-            'text' => $emoteText,
-        ]);
+        return (
+            $space
+            . $this->template->render('bbcode/emote', [
+                'image' => $this->rules->getEmotes()[$emoteText],
+                'text' => $emoteText,
+            ])
+        );
     }
 }

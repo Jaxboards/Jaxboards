@@ -116,7 +116,7 @@ final readonly class SQLite implements Adapter
             case 'string':
                 $type = 'varchar';
 
-            // no break
+                // no break
             default:
                 break;
         }

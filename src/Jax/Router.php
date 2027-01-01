@@ -143,8 +143,7 @@ final class Router
     public function getRootURL(): string
     {
         return (
-            'https://'
-            . ($this->request->server('SERVER_NAME') ?? (string) $this->serviceConfig->getSetting('domain'))
+            'https://' . ($this->request->server('SERVER_NAME') ?? (string) $this->serviceConfig->getSetting('domain'))
         );
     }
 
