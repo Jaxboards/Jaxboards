@@ -53,7 +53,6 @@ function routes(Router $router): void
     $router->get('profile', '/profile/{id}/{page}', UserProfile::class);
     $router->get('report', '/report', Report::class);
     $router->get('search', '/search', Search::class);
-    $router->get('sinistar', '/sinistar', Sinistar::class);
     $router->get('ticker', '/ticker', Ticker::class);
     $router->get('topic', '/topic/{id}/{slug}', Topic::class);
     $router->get('ucp', '/ucp/{what}', UCP::class);
@@ -66,6 +65,7 @@ function routes(Router $router): void
     $router->get('katamari', '/katamari', Katamari::class);
     $router->get('nope', '/nope', Nope::class);
     $router->get('rainbow', '/rainbow', Rainbow::class);
+    $router->get('sinistar', '/sinistar', Sinistar::class);
     $router->get('snow', '/snow/{snowFlakeCount}', Snow::class);
     $router->get('solitaire', '/solitaire', Solitaire::class);
     $router->get('spin', '/spin', Spin::class);
